@@ -1,36 +1,35 @@
 class Solution {
 public:
-    bool res = true;
-    void dfs(vector<vector<int>>& adj, int node, int col, vector<int>&colors)
-    {
-        colors[node] = col;
+    // using bfs going to solve{
+    bool bfs(int curr, int col, vector<int>&colour, vector<vector<int>>&adj){
+        colour[curr] = col;
 
-        for(int i=0; i<adj[node].size(); i++)
-        {
-            int neigh = adj[node][i];
-            if(colors[neigh] != -1 && colors[neigh] == col)
-            {
-                res = false;
-                return;
+        for(int &u : adj[curr]){
+            if(colour[u] == colour[curr]){
+                return false;
             }
-            if(colors[neigh] == -1)
-            {
-                dfs(adj, neigh, 1-col, colors);
+            else if(colour[u] == -1){
+                int col_u = 1 - col;
+                if(!bfs(u,col_u, colour, adj)){
+                    return false;
+                }
             }
         }
-        return;
+        return true;
     }
+    bool isBipartite(vector<vector<int>>& adj) {
+        int v = adj.size();
+        vector<int>colour(v,-1);
+        int col = 0;
 
-    bool isBipartite(vector<vector<int>>& graph) {
-        int n = graph.size();
-        vector<int> colors(n,-1);
-
-        for(int i=0; i<n; i++)
-        {
-            if(colors[i] == -1)
-                dfs(graph,i,0,colors);
+        for(int i=0; i<v; i++){
+            if(colour[i] == -1){
+                if(!bfs(i,col,colour,adj)){
+                    return false;
+                }
+            }
         }
-
-        return res;
+        return true;
+        
     }
 };
